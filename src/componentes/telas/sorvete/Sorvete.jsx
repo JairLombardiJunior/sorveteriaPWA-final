@@ -1,31 +1,40 @@
 import React, { useState, useEffect } from 'react';
 import SorveteContext from './SorveteContext';
-import { getTamanhosAPI } from '../../servicos/TamanhoServico';
-import { getSorvetesAPI, getSorvetePorCodigoAPI, deleteSorvetePorCodigoAPI, cadastraSorveteAPI } from '../../servicos/SorveteServico'
+import { getTamanhosAPI } from '../../../servicos/TamanhoServico';
+import {
+    getSorvetesAPI, getSorvetePorCodigoAPI,
+    atualizarSorveteAPI, deleteSorvetePorCodigoAPI, cadastraSorveteAPI
+}
+    from '../../../servicos/SorveteServico'
 import Tabela from './Tabela';
 import Formulario from './Formulario';
 import Carregando from '../../comuns/Carregando';
+// importação
+import WithAuth from "../../../seguranca/WithAuth";
+import { useNavigate } from "react-router-dom";
 
 
 function Sorvete() {
+
+    let navigate = useNavigate();
 
     const [alerta, setAlerta] = useState({ status: "", message: "" });
     const [listaObjetos, setListaObjetos] = useState([]);
     const [listaTamanhos, setListaTamanhos] = useState([]);
     const [carregando, setCarregando] = useState(true);
 
-    
+
 
     const [editar, setEditar] = useState(false);
     const [exibirForm, setExibirForm] = useState(false);
 
-	const [objeto, setObjeto] = useState({
+    const [objeto, setObjeto] = useState({
         codigo: 0,
         nome: "",
         descricao: "",
-		quantidade_estoque: "",
-		valor: "",
-		ativo: "",
+        quantidade_estoque: "",
+        valor: "",
+        ativo: "",
         data_cadastro: new Date().toISOString().slice(0, 10),
         tamanho: ""
     })
@@ -47,11 +56,16 @@ function Sorvete() {
     }
 
     const editarObjeto = async codigo => {
-        setObjeto(await getSorvetePorCodigoAPI(codigo))
-        setEditar(true);
-        setAlerta({ status: "", message: "" });
-        setExibirForm(true);
+        try {
+            setObjeto(await getSorvetePorCodigoAPI(codigo))
+            setEditar(true);
+            setAlerta({ status: "", message: "" });
+        } catch (err) {
+            // tratamento para ir para a tela de login em caso de erro
+            navigate("/login", { replace: true });
+        } setExibirForm(true);
     }
+
 
     const acaoCadastrar = async e => {
         e.preventDefault();
@@ -64,7 +78,9 @@ function Sorvete() {
                 setEditar(true);
             }
         } catch (err) {
-            console.error(err.message);
+            console.log("Erro: " + err);
+            // tratamento para ir para a tela de login em caso de erro
+            navigate("/login", { replace: true });
         }
         recuperaSorvetes();
     }
@@ -76,30 +92,45 @@ function Sorvete() {
     }
 
     const recuperaSorvetes = async () => {
-        setCarregando(true);
-        setListaObjetos(await getSorvetesAPI());
-        setCarregando(false);
-    }
-
-    const recuperaTamanhos = async () => {
-        setListaTamanhos(await getTamanhosAPI());
-    }
-
-    const remover = async codigo => {
-        if (window.confirm('Deseja remover este objeto?')) {
-            let retornoAPI = await deleteSorvetePorCodigoAPI(codigo);
-            setAlerta({ status: retornoAPI.status, message: retornoAPI.message })
-            recuperaSorvetes();
+        try {
+            setCarregando(true);
+            setListaObjetos(await getSorvetesAPI());
+            setCarregando(false);
+        } catch (err) {
+            // tratamento para ir para a tela de login em caso de erro
+            navigate("/login", { replace: true });
         }
     }
-    
+    const recuperaTamanhos = async () => {
+        try {
+            setListaTamanhos(await getTamanhosAPI());
+        } catch (err) {
+            navigate("/login", { replace: true });
+        }
+    }
+
+    const remover = async (codigo) => {
+        if (window.confirm('Deseja remover este objeto?')) {
+            try {
+                let retornoAPI = await deleteSorvetePorCodigoAPI(codigo);
+                setAlerta({ status: retornoAPI.status, message: retornoAPI.message })
+                recuperaSorvetes();
+            } catch (err) {
+                // tratamento para ir para a tela de login em caso de erro
+                navigate("/login", { replace: true });
+            }
+        }
+
+
+    }
 
     useEffect(() => {
         recuperaSorvetes();
-        recuperaTamanhos();        
+        recuperaTamanhos();
     }, []);
 
-    
+
+
     return (
         <SorveteContext.Provider value={
             {
@@ -114,5 +145,6 @@ function Sorvete() {
         </SorveteContext.Provider>
     );
 }
-
-export default Sorvete;
+// antes de exportar o WithAuth é chamado
+export default WithAuth(Sorvete);
+//export default Sorvete;

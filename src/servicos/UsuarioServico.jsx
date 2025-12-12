@@ -22,12 +22,12 @@ export const obterUsuario = async (codigo) => {
     return data;
 };
 
-export const criarUsuario = async (usuario) => {
+export const criarUsuario = async (usuarios) => {
     const response = await fetch(`${process.env.REACT_APP_ENDERECO_API}/usuarios`,
         {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(usuario)
+            headers: { "Content-Type": "application/json", /*"authorization": getToken()*/ },
+            body: JSON.stringify(usuarios)
         })
 
     const data = await response.json();
@@ -36,19 +36,20 @@ export const criarUsuario = async (usuario) => {
     return data;
 };
 
-export const atualizarUsuario = async (usuario) => {
+export const atualizarUsuario = async (usuarios) => {
     const response = await fetch(`${process.env.REACT_APP_ENDERECO_API}/usuarios`,
         {
             method: "PUT",
             headers: { "Content-Type": "application/json", "authorization": getToken() },
-            body: JSON.stringify(usuario)
+            body: JSON.stringify(usuarios)
         })
 
     const data = await response.json();
     if (!response.ok) throw new Error(data.message || 'Erro ao atualizar usuário');
 
     return data;
-};
+}; 
+
 
 export const removerUsuario = async (codigo) => {
     const response = await fetch(`${process.env.REACT_APP_ENDERECO_API}/usuarios/${codigo}`,

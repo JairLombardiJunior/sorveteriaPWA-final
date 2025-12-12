@@ -4,6 +4,7 @@ import Alerta from '../../comuns/Alerta';
 import Table from 'react-bootstrap/Table';
 import { Button } from 'react-bootstrap';
 import { getUsuario } from '../../../seguranca/Auth';
+import SorveteContext from '../../telas/sorvete/SorveteContext';
 
 
 function Tabela() {
